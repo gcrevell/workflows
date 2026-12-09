@@ -97,6 +97,9 @@ test_before_upload() {            # optional; a failure stops the upload
 - **Team:** `DEVELOPMENT_TEAM`, or the one team signed in to Xcode.
 - **Bundle ID:** `<APP>_BUNDLE_ID` from the environment (`TINSEL_BUNDLE_ID`),
   passed to the build as `bundle_id_setting`. Without it, the project's own.
+- **`.env`:** either variable can go in a gitignored `.env` at the top of the
+  app's main checkout instead, as `NAME=value` lines. Worktrees read the main
+  checkout's, since they don't get a copy. The environment wins over the file.
 - `--dry-run` prints the version and build number and stops.
 
 ## Dependencies
