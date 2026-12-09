@@ -79,7 +79,7 @@ sources:
 
 ```bash
 app=Tinsel                        # the .xcodeproj and its scheme
-bundle_id_setting=TINSEL_BUNDLE_ID # optional; defaults to PRODUCT_BUNDLE_IDENTIFIER
+bundle_id_setting=TINSEL_BUNDLE_ID # optional; the build setting that takes BUNDLE_ID
 test_before_upload() {            # optional; a failure stops the upload
   swift test --package-path TinselKit -c release -Xswiftc -enable-testing
 }
@@ -95,8 +95,8 @@ test_before_upload() {            # optional; a failure stops the upload
   clone, which its worktrees share. Nothing is pushed, so a fresh clone starts
   again from 1.
 - **Team:** `DEVELOPMENT_TEAM`, or the one team signed in to Xcode.
-- **Bundle ID:** `<APP>_BUNDLE_ID` from the environment (`TINSEL_BUNDLE_ID`),
-  passed to the build as `bundle_id_setting`. Without it, the project's own.
+- **Bundle ID:** `BUNDLE_ID` from the environment, passed to the build as
+  `bundle_id_setting`. Without it, the project's own.
 - **`.env`:** either variable can go in a gitignored `.env` at the top of the
   app's main checkout instead, as `NAME=value` lines. Worktrees read the main
   checkout's, since they don't get a copy. The environment wins over the file.

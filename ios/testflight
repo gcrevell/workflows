@@ -2,7 +2,7 @@
 # Archives an iOS app and uploads it to App Store Connect for TestFlight.
 # Shared by every iOS app: the copy in each app's scripts/ must match gcrevell/workflows' ios/testflight.
 # What differs per app is in scripts/testflight.conf next to it.
-# Usage: [DEVELOPMENT_TEAM=<team ID>] [<APP>_BUNDLE_ID=<bundle ID>] scripts/testflight [--dry-run]
+# Usage: [DEVELOPMENT_TEAM=<team ID>] [BUNDLE_ID=<bundle ID>] scripts/testflight [--dry-run]
 # Either variable can instead go in a gitignored .env at the top of the main checkout, as NAME=value lines.
 # --dry-run prints the version and build number it would upload, and stops there.
 set -euo pipefail
@@ -29,7 +29,6 @@ bundle_id_setting=PRODUCT_BUNDLE_IDENTIFIER
 # shellcheck source=/dev/null
 source "$conf"
 : "${app:?Set app in $conf to the name of the .xcodeproj and its scheme.}"
-bundle_id_variable="$(tr '[:lower:]' '[:upper:]' <<<"$app")_BUNDLE_ID"
 
 dry_run=false
 [[ "${1:-}" == --dry-run ]] && dry_run=true
@@ -91,8 +90,8 @@ cp ExportOptions.plist "$export_options"
 plutil -insert teamID -string "$DEVELOPMENT_TEAM" "$export_options"
 
 settings=(DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build_number")
-if [[ -n "${!bundle_id_variable:-}" ]]; then
-  settings+=("$bundle_id_setting=${!bundle_id_variable}")
+if [[ -n "${BUNDLE_ID:-}" ]]; then
+  settings+=("$bundle_id_setting=$BUNDLE_ID")
 fi
 
 echo "Archiving $app version $version, build $build_number"
