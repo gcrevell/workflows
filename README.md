@@ -3,8 +3,7 @@
 Reusable GitHub Actions workflows, shared by the repositories under
 [gcrevell](https://github.com/gcrevell). Each one lives in `.github/workflows/`
 and is called with `workflow_call`, so the logic is written once rather than
-copied into every repository. `ios/` holds scripts that every iOS app keeps
-its own copy of.
+copied into every repository.
 
 Callers use them at `@main`, so a change here reaches every caller on its next
 run. That's deliberate, and it's also why changes here are worth testing first
@@ -65,43 +64,6 @@ job to the same workflow that runs after `tag` and reads its output:
         run: gh release create "${{ needs.tag.outputs.version }}" dist/*
 ```
 
-## iOS scripts
-
-### `ios/testflight`: upload to TestFlight
-
-Archives an iOS app on your Mac and uploads it to App Store Connect. Each app
-keeps an exact copy at `scripts/testflight`, so it works from a clone of that
-repository alone. Change it here first, then copy it into each app in a PR.
-`template-sync` in `gcrevell/skills` reports any app whose copy differs.
-
-What differs per app goes in `scripts/testflight.conf`, which the script
-sources:
-
-```bash
-app=Tinsel                        # the .xcodeproj and its scheme
-bundle_id_setting=TINSEL_BUNDLE_ID # optional; the build setting that takes BUNDLE_ID
-test_before_upload() {            # optional; a failure stops the upload
-  swift test --package-path TinselKit -c release -Xswiftc -enable-testing
-}
-```
-
-- **Version:** a commit with a `vYYYY.M.N` tag from `calver.yml` uses that
-  tag. On `main`, an untagged commit stops the script until it's tagged. A
-  branch uses the next number `main` hasn't used this month, picked the same
-  way `calver.yml` picks it: 2026.12.20 while `v2026.12.19` is the newest tag.
-- **Build number:** counts up from 1 for each version, so a branch's builds are
-  2026.12.20 (1) and (2), and `main`'s build once it's tagged `v2026.12.20` is
-  (3). Each upload is saved as `refs/testflight/<version>/<build>` in the
-  clone, which its worktrees share. Nothing is pushed, so a fresh clone starts
-  again from 1.
-- **Team:** `DEVELOPMENT_TEAM`, or the one team signed in to Xcode.
-- **Bundle ID:** `BUNDLE_ID` from the environment, passed to the build as
-  `bundle_id_setting`. Without it, the project's own.
-- **`.env`:** either variable can go in a gitignored `.env` at the top of the
-  app's main checkout instead, as `NAME=value` lines. Worktrees read the main
-  checkout's, since they don't get a copy. The environment wins over the file.
-- `--dry-run` prints the version and build number and stops.
-
 ## Dependencies
 
 Actions used here are pinned to a major version (`actions/checkout@v7`).
@@ -109,10 +71,6 @@ Actions used here are pinned to a major version (`actions/checkout@v7`).
 using the config in `renovate.json`.
 
 ## Testing a change
-
-For `ios/testflight`, run `shellcheck ios/testflight`, copy it into an app,
-and run `scripts/testflight --dry-run` there on `main` and on a branch. The
-rest of this section is about the workflows.
 
 There's no test suite. A change is checked by linting it and then running it
 from its branch before it merges.
